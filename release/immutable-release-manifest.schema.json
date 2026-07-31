@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://soulidity.dev/schemas/scene-engine-immutable-release-v1.json",
+  "title": "Soulidity Scene Engine immutable release acceptance",
+  "type": "object",
+  "required": [
+    "schema",
+    "package_name",
+    "package_id",
+    "original_id",
+    "publish_tx_digest",
+    "immutable_call",
+    "atomic_publish_and_immutable",
+    "effects_status",
+    "owned_upgrade_caps_before",
+    "owned_upgrade_caps_after",
+    "source_commit",
+    "move_lock_sha256",
+    "dependency_attestation_sha256",
+    "ptb_dry_run_evidence_sha256",
+    "source_verification_evidence_sha256",
+    "dependency_attestation",
+    "dependency_evidence",
+    "sui_environment",
+    "chain_id",
+    "sender",
+    "acceptance"
+  ],
+  "properties": {
+    "schema": {
+      "const": "soulidity.scene-engine.immutable-release.v1"
+    },
+    "package_name": {
+      "const": "soulidity_scene_engine"
+    },
+    "package_id": {
+      "type": "string"
+    },
+    "original_id": {
+      "type": "string"
+    },
+    "publish_tx_digest": {
+      "type": "string"
+    },
+    "immutable_call": {
+      "const": "0x2::package::make_immutable"
+    },
+    "atomic_publish_and_immutable": {
+      "const": true
+    },
+    "effects_status": {
+      "const": "success"
+    },
+    "dependency_attestation_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "ptb_dry_run_evidence_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_verification_evidence_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "dependency_attestation": {
+      "$ref": "dependency-attestation.schema.json"
+    },
+    "dependency_evidence": {
+      "type": "object",
+      "required": [
+        "network",
+        "chainId",
+        "sourceRevision",
+        "vendorTreeSha256",
+        "publishedTomlSha256",
+        "upgradeCapId",
+        "upgradeCapOwner",
+        "upgradeCapPolicy",
+        "observedAt",
+        "dryRunObservedAt",
+        "dryRunEvidenceSha256",
+        "sourceVerificationObservedAt",
+        "sourceVerificationEvidenceSha256"
+      ]
+    },
+    "chain_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$"
+    },
+    "owned_upgrade_caps_before": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "owned_upgrade_caps_after": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "required": [
+        "may_create_scene_version",
+        "dependency_governance_reviewed",
+        "dependency_network_bound",
+        "dependency_source_verified",
+        "ptb_dry_run_verified",
+        "upstream_source_onchain_verified",
+        "release_blockers_empty"
+      ],
+      "properties": {
+        "may_create_scene_version": {
+          "const": true
+        },
+        "dependency_governance_reviewed": {
+          "const": true
+        },
+        "dependency_network_bound": {
+          "const": true
+        },
+        "dependency_source_verified": {
+          "const": true
+        },
+        "ptb_dry_run_verified": {
+          "const": true
+        },
+        "upstream_source_onchain_verified": {
+          "const": true
+        },
+        "release_blockers_empty": {
+          "const": true
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

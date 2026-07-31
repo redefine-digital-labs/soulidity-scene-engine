@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://soulidity.dev/schemas/scene-engine-ptb-dry-run-evidence-v1.json",
+  "title": "Soulidity Scene Engine atomic publication dry-run evidence",
+  "type": "object",
+  "required": [
+    "schema",
+    "mode",
+    "network",
+    "chain_id",
+    "sender",
+    "source_commit",
+    "move_lock_sha256",
+    "package_name",
+    "atomic_publish_and_immutable",
+    "immutable_call",
+    "sui_cli_version",
+    "observed_at",
+    "result"
+  ],
+  "properties": {
+    "schema": {
+      "const": "soulidity.scene-engine.ptb-dry-run-evidence.v1"
+    },
+    "mode": {
+      "const": "sui-client-ptb-dry-run"
+    },
+    "network": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,31}$"
+    },
+    "chain_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$"
+    },
+    "sender": {
+      "type": "string",
+      "pattern": "^0x[0-9a-fA-F]{1,64}$"
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "move_lock_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "package_name": {
+      "const": "soulidity_scene_engine"
+    },
+    "atomic_publish_and_immutable": {
+      "const": true
+    },
+    "immutable_call": {
+      "const": "0x2::package::make_immutable"
+    },
+    "sui_cli_version": {
+      "type": "string",
+      "minLength": 3
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "result": {
+      "type": "object",
+      "required": [
+        "effects",
+        "objectChanges"
+      ],
+      "properties": {
+        "effects": {
+          "type": "object"
+        },
+        "objectChanges": {
+          "type": "array",
+          "minItems": 1
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

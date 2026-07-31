@@ -1,0 +1,71 @@
+{
+  "schema": "soulidity.scene-engine.dependencies.v1",
+  "purpose": "immutable_release",
+  "reviewed": false,
+  "network": "mainnet",
+  "chain_id": "35834a8a",
+  "release_blockers": [
+    {
+      "code": "REPLACE_AFTER_RESOLUTION",
+      "detail": "Remove every blocker only after the release-specific review closes it."
+    }
+  ],
+  "release_dry_run": {
+    "mode": "sui-client-ptb-dry-run",
+    "network": "mainnet",
+    "chain_id": "35834a8a",
+    "sender": "REPLACE_WITH_RELEASE_ADDRESS",
+    "source_commit": "REPLACE_WITH_CLEAN_ENGINE_GIT_COMMIT",
+    "move_lock_sha256": "REPLACE_WITH_ENGINE_MOVE_LOCK_SHA256",
+    "artifact_sha256": "REPLACE_WITH_PTB_DRY_RUN_EVIDENCE_SHA256",
+    "observed_at": "REPLACE_WITH_FRESH_ISO_8601_TIME"
+  },
+  "dependencies": [
+    {
+      "name": "Sui",
+      "chain_id": "35834a8a",
+      "original_id": "0x2",
+      "published_at": "0x2",
+      "trust_model": "Sui system framework on the attested chain."
+    },
+    {
+      "name": "soulidity",
+      "network": "mainnet",
+      "chain_id": "35834a8a",
+      "original_id": "0x6680f74155dd9f1c2ae0109556e459b1259f80b7597679292a70572887cfb1c0",
+      "published_at": "0x6680f74155dd9f1c2ae0109556e459b1259f80b7597679292a70572887cfb1c0",
+      "version": 1,
+      "source": {
+        "revision": "REPLACE_WITH_REVIEWED_SOURCE_REVISION",
+        "vendor_tree_sha256": "595cb6e799cb1ff7516caaccd0edaf49246c7f3550360cff1991f338e32bd939",
+        "published_toml_sha256": "08ec3635ec53078e787266c0fd5fa65d3df2a9d7ad2ff7e3d8ea7d2f12c43854",
+        "verification": {
+          "mode": "sui-client-verify-source",
+          "network": "mainnet",
+          "chain_id": "35834a8a",
+          "package_id": "0x6680f74155dd9f1c2ae0109556e459b1259f80b7597679292a70572887cfb1c0",
+          "original_id": "0x6680f74155dd9f1c2ae0109556e459b1259f80b7597679292a70572887cfb1c0",
+          "source_revision": "REPLACE_WITH_REVIEWED_SOURCE_REVISION",
+          "source_commit": "REPLACE_WITH_CLEAN_ENGINE_GIT_COMMIT",
+          "move_lock_sha256": "REPLACE_WITH_ENGINE_MOVE_LOCK_SHA256",
+          "vendor_tree_sha256": "595cb6e799cb1ff7516caaccd0edaf49246c7f3550360cff1991f338e32bd939",
+          "verify_dependencies": true,
+          "artifact_sha256": "REPLACE_WITH_SOURCE_VERIFICATION_EVIDENCE_SHA256",
+          "observed_at": "REPLACE_WITH_FRESH_ISO_8601_TIME"
+        }
+      },
+      "upgrade_cap": {
+        "object_id": "0xca2ff2940a628e5d15e7d452604aa0a2777ed147febe012280b54feced1dc701",
+        "status": "address_owned",
+        "owner": "0x840221acb5a4bd05dfd1cfd696c070773270125012f9c7e67e5c334e406712da",
+        "policy": 0,
+        "object_version_observed": 863933465,
+        "digest_observed": "AQhLcgWZh1hyYM95wBo1qbTXkgGpKPfG9dxDPGGVjfk9",
+        "observed_at": "REPLACE_WITH_FRESH_ISO_8601_TIME"
+      },
+      "trust_model": "Upgradeable upstream package controlled by the observed UpgradeCap owner."
+    }
+  ],
+  "reviewer": "REPLACE_WITH_ACCOUNTABLE_REVIEWER",
+  "reviewed_at": "REPLACE_WITH_ISO_8601_TIME"
+}

@@ -1,0 +1,349 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://soulidity.dev/schemas/scene-engine-dependencies-v1.json",
+  "title": "Soulidity Scene Engine dependency attestation",
+  "type": "object",
+  "required": [
+    "schema",
+    "purpose",
+    "reviewed",
+    "network",
+    "chain_id",
+    "release_blockers",
+    "release_dry_run",
+    "dependencies",
+    "reviewer",
+    "reviewed_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "soulidity.scene-engine.dependencies.v1"
+    },
+    "purpose": {
+      "const": "immutable_release"
+    },
+    "reviewed": {
+      "const": true
+    },
+    "network": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,31}$"
+    },
+    "chain_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$"
+    },
+    "release_blockers": {
+      "type": "array",
+      "maxItems": 0
+    },
+    "release_dry_run": {
+      "$ref": "#/$defs/releaseDryRun"
+    },
+    "dependencies": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/suiDependency"
+          },
+          {
+            "$ref": "#/$defs/soulidityDependency"
+          }
+        ]
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "const": "Sui"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "const": "soulidity"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        }
+      ]
+    },
+    "reviewer": {
+      "type": "string",
+      "minLength": 3
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "address": {
+      "type": "string",
+      "pattern": "^0x[0-9a-fA-F]{1,64}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "gitCommit": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "releaseDryRun": {
+      "type": "object",
+      "required": [
+        "mode",
+        "network",
+        "chain_id",
+        "sender",
+        "source_commit",
+        "move_lock_sha256",
+        "artifact_sha256",
+        "observed_at"
+      ],
+      "properties": {
+        "mode": {
+          "const": "sui-client-ptb-dry-run"
+        },
+        "network": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,31}$"
+        },
+        "chain_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        },
+        "sender": {
+          "$ref": "#/$defs/address"
+        },
+        "source_commit": {
+          "$ref": "#/$defs/gitCommit"
+        },
+        "move_lock_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "artifact_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sourceVerificationBinding": {
+      "type": "object",
+      "required": [
+        "mode",
+        "network",
+        "chain_id",
+        "package_id",
+        "original_id",
+        "source_revision",
+        "source_commit",
+        "move_lock_sha256",
+        "vendor_tree_sha256",
+        "verify_dependencies",
+        "artifact_sha256",
+        "observed_at"
+      ],
+      "properties": {
+        "mode": {
+          "const": "sui-client-verify-source"
+        },
+        "network": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,31}$"
+        },
+        "chain_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        },
+        "package_id": {
+          "$ref": "#/$defs/address"
+        },
+        "original_id": {
+          "$ref": "#/$defs/address"
+        },
+        "source_revision": {
+          "$ref": "#/$defs/gitCommit"
+        },
+        "source_commit": {
+          "$ref": "#/$defs/gitCommit"
+        },
+        "move_lock_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "vendor_tree_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "verify_dependencies": {
+          "const": true
+        },
+        "artifact_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "suiDependency": {
+      "type": "object",
+      "required": [
+        "name",
+        "chain_id",
+        "original_id",
+        "published_at",
+        "trust_model"
+      ],
+      "properties": {
+        "name": {
+          "const": "Sui"
+        },
+        "chain_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        },
+        "original_id": {
+          "$ref": "#/$defs/address"
+        },
+        "published_at": {
+          "$ref": "#/$defs/address"
+        },
+        "trust_model": {
+          "type": "string",
+          "minLength": 12
+        }
+      },
+      "additionalProperties": false
+    },
+    "soulidityDependency": {
+      "type": "object",
+      "required": [
+        "name",
+        "network",
+        "chain_id",
+        "original_id",
+        "published_at",
+        "version",
+        "source",
+        "upgrade_cap",
+        "trust_model"
+      ],
+      "properties": {
+        "name": {
+          "const": "soulidity"
+        },
+        "network": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,31}$"
+        },
+        "chain_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        },
+        "original_id": {
+          "$ref": "#/$defs/address"
+        },
+        "published_at": {
+          "$ref": "#/$defs/address"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source": {
+          "type": "object",
+          "required": [
+            "revision",
+            "vendor_tree_sha256",
+            "published_toml_sha256",
+            "verification"
+          ],
+          "properties": {
+            "revision": {
+              "$ref": "#/$defs/gitCommit"
+            },
+            "vendor_tree_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "published_toml_sha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "verification": {
+              "$ref": "#/$defs/sourceVerificationBinding"
+            }
+          },
+          "additionalProperties": false
+        },
+        "upgrade_cap": {
+          "type": "object",
+          "required": [
+            "object_id",
+            "status",
+            "owner",
+            "policy",
+            "object_version_observed",
+            "digest_observed",
+            "observed_at"
+          ],
+          "properties": {
+            "object_id": {
+              "$ref": "#/$defs/address"
+            },
+            "status": {
+              "const": "address_owned"
+            },
+            "owner": {
+              "$ref": "#/$defs/address"
+            },
+            "policy": {
+              "enum": [
+                0,
+                128,
+                192
+              ]
+            },
+            "object_version_observed": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "digest_observed": {
+              "type": "string",
+              "pattern": "^[1-9A-HJ-NP-Za-km-z]{32,64}$"
+            },
+            "observed_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "additionalProperties": false
+        },
+        "trust_model": {
+          "type": "string",
+          "minLength": 20
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

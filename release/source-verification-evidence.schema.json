@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://soulidity.dev/schemas/scene-engine-source-verification-evidence-v1.json",
+  "title": "Soulidity upstream on-chain source verification evidence",
+  "type": "object",
+  "required": [
+    "schema",
+    "mode",
+    "network",
+    "chain_id",
+    "package_id",
+    "original_id",
+    "source_revision",
+    "vendor_tree_sha256",
+    "published_toml_sha256",
+    "source_commit",
+    "move_lock_sha256",
+    "verify_dependencies",
+    "sui_cli_version",
+    "observed_at",
+    "result"
+  ],
+  "properties": {
+    "schema": {
+      "const": "soulidity.scene-engine.source-verification-evidence.v1"
+    },
+    "mode": {
+      "const": "sui-client-verify-source"
+    },
+    "network": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,31}$"
+    },
+    "chain_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$"
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^0x[0-9a-fA-F]{1,64}$"
+    },
+    "original_id": {
+      "type": "string",
+      "pattern": "^0x[0-9a-fA-F]{1,64}$"
+    },
+    "source_revision": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "vendor_tree_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "published_toml_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "move_lock_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "verify_dependencies": {
+      "const": true
+    },
+    "sui_cli_version": {
+      "type": "string",
+      "minLength": 3
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "result": {
+      "const": "VerifySource"
+    }
+  },
+  "additionalProperties": false
+}

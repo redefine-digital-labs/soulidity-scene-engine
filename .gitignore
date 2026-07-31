@@ -1,0 +1,8 @@
+/build/
+/vendor/soulidity/build/
+/.idea/
+/.vscode/
+.DS_Store
+/sdk/node_modules/
+/sdk/dist/
+*.log

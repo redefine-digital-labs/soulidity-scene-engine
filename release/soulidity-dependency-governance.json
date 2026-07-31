@@ -1,0 +1,75 @@
+{
+  "schema": "soulidity.scene-engine.dependency-observations.v1",
+  "reviewed": false,
+  "release_blockers": [
+    {
+      "network": "mainnet",
+      "code": "MAINNET_PUBLISH_DRY_RUN_VM_VERIFICATION",
+      "observed_at": "2026-07-31T02:30:00.000Z",
+      "detail": "The atomic publish dry-run returned VMVerificationOrDeserializationError. Reconcile the vendored Soulidity transitive dependency graph and obtain a successful dry-run before producing a release attestation."
+    },
+    {
+      "network": "all",
+      "code": "SOULIDITY_UPSTREAM_GIT_REVISION_MISSING",
+      "observed_at": "2026-07-31T02:30:00.000Z",
+      "detail": "vendor/soulidity/SOURCE_REVISION is a local-snapshot marker, not an exact upstream Git commit. Establish an auditable upstream commit and import that exact tree before release."
+    },
+    {
+      "network": "all",
+      "code": "SOULIDITY_ONCHAIN_SOURCE_NOT_VERIFIED",
+      "observed_at": "2026-07-31T02:30:00.000Z",
+      "detail": "No successful release-specific `sui client verify-source --verify-deps` artifact binds the vendored commit and tree to a target on-chain Soulidity package. This must remain blocking until independently captured and reviewed."
+    }
+  ],
+  "observation": {
+    "observed_at": "2026-07-31",
+    "sui_cli_version": "1.75.2-027e13b2c140",
+    "note": "UpgradeCap existence and ownership were read from the corresponding Sui network. This catalog is not a release attestation and must remain reviewed=false. A release operator must capture fresh PTB dry-run and verify-source artifacts, re-observe the UpgradeCap, and review an untracked release-specific attestation."
+  },
+  "dependencies": [
+    {
+      "name": "Sui",
+      "original_id": "0x2",
+      "published_at": "0x2",
+      "trust_model": "Sui system framework"
+    },
+    {
+      "name": "soulidity-mainnet",
+      "network": "mainnet",
+      "chain_id": "35834a8a",
+      "original_id": "0x6680f74155dd9f1c2ae0109556e459b1259f80b7597679292a70572887cfb1c0",
+      "published_at": "0x6680f74155dd9f1c2ae0109556e459b1259f80b7597679292a70572887cfb1c0",
+      "version": 1,
+      "upgrade_cap": {
+        "object_id": "0xca2ff2940a628e5d15e7d452604aa0a2777ed147febe012280b54feced1dc701",
+        "status": "address_owned",
+        "owner": "0x840221acb5a4bd05dfd1cfd696c070773270125012f9c7e67e5c334e406712da",
+        "policy": 0,
+        "object_version_observed": 863933465,
+        "digest_observed": "AQhLcgWZh1hyYM95wBo1qbTXkgGpKPfG9dxDPGGVjfk9",
+        "observed_at": "2026-07-31T02:00:00.000Z"
+      },
+      "trust_model": "Upgradeable upstream package; owner of the address-owned compatible-policy UpgradeCap remains a governance dependency."
+    },
+    {
+      "name": "soulidity-testnet",
+      "network": "testnet",
+      "chain_id": "4c78adac",
+      "original_id": "0x0b79af1ffb805632236370bba9539aacbb8f917e4a26a2761bc189f193b95205",
+      "published_at": "0x0b79af1ffb805632236370bba9539aacbb8f917e4a26a2761bc189f193b95205",
+      "version": 1,
+      "upgrade_cap": {
+        "object_id": "0xa7dee4f2413c40f4a3210e958651706d3fe6d61983911e5689a6c02226b6ff9b",
+        "status": "address_owned",
+        "owner": "0x76fd52cac79bda80806be6b5ab7f3b1f099a966203cce809254919a7ab755728",
+        "policy": 0,
+        "object_version_observed": 837139311,
+        "digest_observed": "4iFAi58xmbiGmNiqv28gPcagHWQokRJA2bg69KfKPa7M",
+        "observed_at": "2026-07-31T02:00:00.000Z"
+      },
+      "trust_model": "Upgradeable upstream package; owner of the address-owned compatible-policy UpgradeCap remains a governance dependency."
+    }
+  ],
+  "reviewer": null,
+  "reviewed_at": null
+}
