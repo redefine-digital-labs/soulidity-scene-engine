@@ -4,7 +4,7 @@ This directory is an exact source snapshot imported on 2026-07-31 from the
 local Soulidity workspace path `clawnews/move/soulidity`. The source package
 was not tracked by that workspace's Git commit, so no Git revision is claimed.
 Reproducibility comes from committing this complete package snapshot and its
-lock/publication metadata in the Scene Engine repository.
+lock/publication metadata in the Infinite Flow Engine repository.
 
 This is sufficient for repository review but **not** sufficient for an immutable
 production release. The release gate requires `SOURCE_REVISION` to be an exact

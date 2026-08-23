@@ -1,170 +1,143 @@
 # Security
 
-## 状态
+## Status
 
-P0 通过仓库内严格编译、Move 单元测试与 SDK 测试，但尚未经过独立第三方审计。
-不要在未审计部署中放入高价值资产或配置高损失/奖励。
+Infinite Flow Engine P0 passes strict local compilation, Move unit tests, release-verifier tests, and SDK tests. It has not received an independent third-party security audit. Do not place high-value assets or configure high losses or rewards in an unaudited deployment.
 
-## 核心不变量
+The checked-in production release gate is intentionally blocked by unresolved dependency, provenance, and mainnet dry-run evidence. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
-1. 每个 Soul 最多一个 Profile，每个 Profile 同时最多一个 active Run；
-2. 一个 Run 只能 Finalize 或 Abort 一次；
-3. Receipt/Outcome、Injury、bound Item 创建后 freeze；
-4. SceneVersion/Rule Package/Template ID、Profile/Vault/Treasury ID 在 Run 固定；
-5. 新 Run 原子预留 `max_reward`，并发 Run 不能超卖 Vault；
-6. Finalize 从 reserve 付款、退未用余额；Abort 全退 reserve；
-7. 资产损失只来自入场 Escrow；
-8. draw 前 abort 不扣 Escrow；draw 后 abort 只扣批准的 `abandon_loss`；
-9. Outcome 同时受 Entry Policy、SceneVersion、属性分硬上限和 7 天 Injury 上限约束；
-10. ownership epoch 改变后旧 Owner 不能行动；
-11. ownership abort 不写 Outcome/属性/伤病/failed，只写 factual Receipt；
-12. pause 只拦新 Run，不能阻断 active Run；
-13. draw 后 keeper 可推进 deterministic settle，但不能选择 route/action 或 draw；
-14. 随机前完成所有可能 Abort 的输入、容量与算术校验；
-15. Engine draw 后路径无结果分支、HP/resource 更新、assertion、动态查找、对象创建
-    或外部回调；
-16. draw digest 上链，同一交易不能读/应用结果；Tx B 一次性 settle 前不能
-    open、continue 或 Finalize；
-17. draw 刷新完整 settlement timeout，旧 deadline 前 1ms draw 不会立即被 slash；
-18. Version timeout 与单次 Injury 均最长 7 天；
-19. Treasury 提现要求 Creator + cap，并固定收款地址；
-20. `create_profile` 原子创建并 share，外部不能先持有/包裹已登记 Profile。
+## Core invariants
 
-完整回归位于 `sources/runtime_tests.move`，覆盖：
+1. Each Soul has at most one Profile, and each Profile has at most one active Run.
+2. A Run can finalize or abort only once.
+3. Receipt, Outcome, Injury, and bound Item objects are frozen after creation.
+4. SceneVersion, rule package, template, Profile, Vault, and Treasury identities are pinned by the Run.
+5. A new Run atomically reserves `max_reward`; concurrent Runs cannot oversell a Vault.
+6. Finalize pays from the reserve and returns unused funds; abort returns the entire reserve.
+7. Asset loss comes only from the entry escrow.
+8. Abort before a committed draw does not deduct escrow; abort after a committed draw deducts only the approved `abandon_loss`.
+9. Outcomes are bounded by entry policy, SceneVersion, the display-score hard cap, and the seven-day Injury cap.
+10. An old owner cannot act after the Soul ownership epoch changes.
+11. Ownership abort does not write Outcome, attributes, Injury, or failure counters; it creates only a factual Receipt.
+12. Pause blocks new Runs but cannot block an active Run.
+13. After a committed draw, a keeper may perform deterministic settlement but cannot choose a route, submit an action, or draw.
+14. Every input, capacity, and arithmetic check that can abort completes before random generation.
+15. The post-draw engine path contains no result branch, HP/resource update, assertion, dynamic lookup, object creation, or external callback.
+16. The draw transaction digest is committed on-chain; the same transaction cannot read or apply the result.
+17. A draw refreshes the full settlement timeout, so a draw one millisecond before the old deadline is not immediately slashable.
+18. SceneVersion timeouts and individual Injuries are capped at seven days.
+19. Treasury withdrawal requires the creator and matching capability and pays only the pinned recipient.
+20. `create_profile` atomically creates and shares the Profile; a caller cannot register and retain it in an address or wrapper.
 
-- 同交易随机读取/结算拒绝、二次结算拒绝；
-- pre/post-draw timeout、ownership change 与罚金；
-- keeper、pause-after-draw 与 near-deadline refresh；
-- replacement version/vault/treasury；
-- Profile 并发锁、Vault 并发预留与余额守恒；
-- 7 天 timeout/Injury 和展示分上限；
-- Soul 转手后恢复 immutable Injury。
+Regression coverage in `sources/runtime_tests.move` includes:
 
-## Reward reserve 与弃局罚金
+- same-transaction random read/settlement rejection and double-settlement rejection;
+- timeout and ownership change before and after a committed draw;
+- keeper progression, pause after draw, and near-deadline refresh;
+- replacement SceneVersion, Vault, and Treasury attempts;
+- Profile active-slot and Vault reserve concurrency;
+- seven-day timeout/Injury limits and the display-score hard cap;
+- recovery from an immutable Injury after Soul transfer.
 
-Vault 的可用余额、`reserved_total`、`paid_total` 满足：
+## Reward reserve and abandonment loss
+
+Vault accounting follows:
 
 ```text
 available + outstanding reserve + paid = funded
 ```
 
-正式 reconciler 应以 `RewardReserved`、`RewardReservationReleased` 和对象状态
-核对。Finalize/Abort 必须提供 Run 记录的唯一 Vault/Treasury；同 Root 的替代
-对象会失败。
+A production reconciler should compare `RewardReserved`, `RewardReservationReleased`, and current object state. Finalize and abort require the exact Vault and Treasury recorded in the Run; replacement objects under the same Scene Root fail.
 
-`abandon_loss` 在入场时冻结且不超过 `max_asset_loss`。永久
-`has_committed_draw` 防止玩家先看一轮结果、continue 清掉 roll 后无罚退出。
-Receipt/Event 记录真实 loss。Timeout 的 committed abandonment 增加
-`committed_abandons`；ownership change 不计玩家 abandonment。
+`abandon_loss` is frozen at entry and cannot exceed `max_asset_loss`. The permanent `has_committed_draw` flag prevents a player from seeing a result, continuing until the roll is cleared, and then escaping the approved penalty. Receipt and event data record actual loss. A committed timeout increments `committed_abandons`; an ownership change does not count as player abandonment.
 
-## Capability、Pause 与 keeper
+## Capabilities, pause, and keepers
 
-共享 `SceneTemplateCap<T>` 不是完整规则权限；所有模板路径还要求只有规则模块能
-构造的 `T`。不要公开 witness constructor。
+A shared `SceneTemplateCap<T>` is not complete rule authority. Every template path also requires the witness `T`, which only the rule module may construct. Never expose a public witness constructor.
 
-`assert_template_cap` 只用于发布/新 Run，并检查 pause。Active Run 使用
-`assert_template_identity`，故管理员不能以 pause 勒索弃局罚金。
+`assert_template_cap` applies to publication and new Runs and enforces pause. Active Runs use `assert_template_identity`, preventing an administrator from using pause to trap escrow or force abandonment loss.
 
-Keeper API 仅在 random 已提交且 tx digest 不同后开放，只省略 sender 检查。它仍
-要求 live Soul owner/epoch 不变。模板的 keeper facade 必须固定 Outcome/事件参数，
-不能把任意 delta 暴露给调用者。
+Keeper APIs open only after a random result is committed and the transaction digest changes. They omit the sender check but still require the live Soul owner and epoch. A template's keeper facade must freeze Outcome and event parameters rather than exposing arbitrary deltas to the caller.
 
-## Random 审查要求
+## Randomness review requirements
 
-修改 `resolve_random_turn` 时必须保持验证屏障：
+Any change to `resolve_random_turn` must preserve the validation barrier:
 
-- generator 前验证输入、phase、deadline、事件容量和所有可能溢出的算术；
-- generator 前写入锁定的 threshold、失败 HP 与成功 resource；
-- settlement deadline 在 draw 前计算，draw 后仅赋值；
-- draw 后禁止 success 分支、HP/resource 更新、模板回调、动态字段、对象创建和
-  结果相关 Abort；
-- draw 必须是模板 facade 最后一个规则调用；
-- 下一笔交易才可一次性 settle；settle 前禁止读取/open/continue/finalize；
-- 新分支必须有“Tx A 状态不变”“Tx B 一次性应用”“同交易/重试拒绝”测试。
+- validate inputs, phase, deadline, event capacity, and overflow-prone arithmetic before creating the generator;
+- lock the threshold, failure HP, and success resource before the draw;
+- compute the settlement deadline before the draw and only assign it afterward;
+- after the draw, forbid success branching, HP/resource changes, callbacks, dynamic fields, object creation, and result-dependent aborts;
+- make the draw the template facade's final rule call;
+- settle exactly once in a later transaction;
+- reject reading, opening, continuing, or finalizing before settlement;
+- add tests for unchanged transaction-A state, one-shot transaction-B application, same-transaction rejection, and retry rejection.
 
-Engine 只能证明自身内部。外部 facade 返回后仍持有 `&Random`，所以模板审计还要
-确认不再抽随机、不追加可失败调用，钱包也不把 draw 与 settle 放在同一 PTB。
+The engine can prove only its own path. An external facade still holds `&Random` after the call, so template review must confirm that it neither draws again nor appends fallible work. Wallets must not place draw and settlement in the same PTB.
 
-## Profile 与 namespace
+## Profile and namespaces
 
-`Profile.attribute_score` 只是上限 1,000,000,000 的总历练展示值。任何
-permissionless Scene 都能在玩家签名后影响它，所以严禁将其用于：
+`Profile.attribute_score` is a display total capped at 1,000,000,000. Any permissionless Scene can affect it with player authorization. It must never control:
 
-- 跨 Scene 准入；
-- 奖励或抵押价值；
-- 经济折扣、治理权或稀有度证明。
+- cross-Scene admission;
+- rewards or collateral value;
+- economic discounts, governance power, or rarity proofs.
 
-可信养成读取相同 `AcceptedOutcome.namespace` 的链上流水。P1 将提供有界的
-namespace ledger；在此之前不得把展示 scalar 描述为可信全局等级。
+Trusted progression reads the on-chain stream for an approved `AcceptedOutcome.namespace`. P0 has no bounded namespace ledger. Clients should prominently display deadline, maximum loss, abandonment loss, and reserved reward before entry.
 
-Profile `active_run_id` 使 permissionless Scene 最长可占用一个 timeout；协议因此
-把 Version timeout 硬限制为 7 天。客户端应显著展示 deadline、max loss、
-abandon loss 和 reserved reward。
+Because a permissionless Scene can occupy `active_run_id` until timeout, SceneVersion timeouts are capped at seven days.
 
-## Item 与 Injury
+## Items and Injury
 
-Bound Item 是 immutable Soul-bound badge，不是“不可转移但地址持有”的 NFT。
-规则必须按 `item.soul_id/source_receipt/source_scene_version` 验证。Unbound Item
-才交给地址。P0 `durability` 不可变，不代表已实现装备库存。
+A bound Item is an immutable Soul-bound badge, not an address-owned NFT with disabled transfer. Rules must validate its Soul ID, source Receipt, and source SceneVersion. Only unbound Items transfer to an address. P0 `durability` is immutable and does not imply a mutable equipment system.
 
-Injury 也是 immutable 凭证；`recover_injury` 借用 `&Injury`，只清 Profile pointer。
-凭证不会因 Soul 转手锁在旧钱包，也不会在恢复时销毁。
+An Injury is also immutable. `recover_injury` borrows `&Injury` and clears only the Profile pointer. The fact does not become trapped in the old wallet after a Soul transfer and is not destroyed during recovery.
 
-## Shared object 与 Profile 创建
+## Shared objects and Profile creation
 
-`share_*` 只能在对象创建的同一 PTB 使用。优先调用原子 facade。
-`runtime::new_profile` 是 package-only；钱包只能调用 `create_profile`，注册与 share
-在同一交易完成，旧 Owner 无法登记后把 Profile 留在地址或 wrapper 中。
+A `share_*` function can only share an object created in the same PTB. Prefer atomic facades. `runtime::new_profile` is package-only; wallets use `create_profile`, which registers and shares the Profile atomically.
 
-## 外部游戏 lifecycle
+## External game lifecycle
 
-两个 Engine abort 是 permissionless，可能绕过游戏包自有的附加状态。游戏包不得
-把独立 lifecycle 当唯一真值；必须：
+The engine's two permissionless abort paths may bypass state owned by an external game package. A game must not treat its own session object as the sole lifecycle authority. It should:
 
-- 从 Engine Run phase/finalized 读取；
-- 消费 `RunAborted`/frozen Receipt 做 reconciliation；
-- 允许幂等地清理游戏侧 session；
-- 不因游戏侧状态未更新而冻结 Soul/Profile 或资产。
+- read the engine Run phase and finalized flag;
+- consume `RunAborted` and frozen Receipt facts for reconciliation;
+- clean up game-side sessions idempotently;
+- avoid locking a Soul, Profile, or asset when game-side state is stale.
 
-## 发布、UpgradeCap 与依赖
+## Release, UpgradeCap, and dependencies
 
-正式 release 只接受一个原子 PTB：
+A production release accepts only one atomic PTB:
 
 ```text
 publish package -> UpgradeCap
 0x2::package::make_immutable(UpgradeCap)
 ```
 
-Original ID 只固定类型身份，不会冻结代码。发布 effects 与发布者 owned object
-inventory 必须证明没有新增 UpgradeCap，之后才能创建 SceneVersion。
+An original package ID stabilizes type identity but does not freeze bytecode. Effects and publisher-owned-object inventory must prove that publication left no UpgradeCap before a production SceneVersion is created.
 
-执行前门禁还要求两份不同的、24 小时内的新鲜只读证据：同一原子 PTB 的
-`--dry-run --json`（不是 `--preview`），以及 vendored Soulidity 对目标链上包的
-`verify-source --verify-deps --json`。两份 artifact 都绑定 network、chain ID、
-clean Engine commit 与 `Move.lock`；source verification 另绑定准确上游 Git commit、
-vendor tree hash 和 package ID。当前 `SOURCE_REVISION` 是 local snapshot，故无法
-满足正式发布条件。
+The execution gate also requires two distinct read-only artifacts created within 24 hours:
 
-Engine vendored Soulidity 源保证本地构建可复现，但截至 2026-07-31，记录的
-mainnet/testnet Soulidity UpgradeCap 均仍是 address-owned compatible-policy。
-因此 immutable Engine 仍信任上游 Soulidity governance。每次发布必须重新核验
-依赖 ID、source、UpgradeCap 状态并签署 dependency attestation；执行脚本会在
-链上写入前再次实时比对 UpgradeCap owner/policy/version/digest/package binding。
+- a successful `--dry-run --json` of the same atomic publish PTB, not a preview;
+- successful `verify-source --verify-deps --json` against the target on-chain Soulidity package.
 
-详见 `DEPLOYMENT.md` 与 `release/soulidity-dependency-governance.json`。
+Both artifacts bind the network, chain ID, clean Infinite Flow Engine commit, and `Move.lock`. Source-verification evidence also binds an exact upstream commit, vendor-tree hash, and package ID. The current `SOURCE_REVISION` is a local snapshot and cannot satisfy this rule.
 
-## 已知 P0 限制
+Vendoring Soulidity makes the local compile input reproducible, but the recorded mainnet and testnet Soulidity UpgradeCaps were address-owned under a compatible policy as of 2026-07-31. An immutable engine still trusts that upstream governance. Every release must re-check dependency IDs, source, UpgradeCap owner, policy, version, digest, and package binding.
 
-- 只有 Solo；Party、Commit-Reveal、SceneSessionCap 未实现；
-- 只有 SUI RewardVault；
-- bps 仅冻结 metadata，尚未自动分账；
-- 没有市场 Runtime Lock；
-- rolling hash 不是 Merkle inclusion proof；
-- 没有可变装备耐久/SoulInventory；
-- namespace ledger、Anti-Sybil 和法律地区限制未实现；
-- raw Soul test adapter 只存在于 `#[test_only]`，生产始终读取真实 SoulState。
+## Known P0 limitations
 
-## 报告问题
+- solo play only; Party, commit-reveal, and SceneSessionCap are not implemented;
+- SUI-only RewardVault;
+- basis points are frozen metadata, not automatic fee splitting;
+- no market runtime lock;
+- rolling hash is not a Merkle inclusion proof;
+- no mutable durability or SoulInventory;
+- no namespace ledger, anti-Sybil system, or jurisdiction controls;
+- the raw Soul test adapter exists only under `#[test_only]`; production reads the real SoulState.
 
-请提供受影响函数、对象前态、可复现 PTB、abort code，以及是否涉及资产、随机、
-无法退出或 keeper 阻断。生产部署前应建立私密漏洞报告渠道。
+## Reporting a vulnerability
+
+Use [GitHub private vulnerability reporting](https://github.com/redefine-digital-labs/infinite-flow-engine/security/advisories/new). Do not open a public issue for an undisclosed vulnerability.
+
+Include the affected function, object pre-state, reproducible PTB, Move abort code, and whether the issue involves assets, randomness, exit availability, or keeper progress. Only the current `main` branch is considered on a best-effort, pre-release basis; there is no supported production deployment or response-time SLA during P0. Coordinate disclosure through the private advisory.

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://soulidity.dev/schemas/scene-engine-immutable-release-v1.json",
-  "title": "Soulidity Scene Engine immutable release acceptance",
+  "$id": "https://soulidity.dev/schemas/infinite-flow-engine-immutable-release-v1.json",
+  "title": "Infinite Flow Engine immutable release acceptance",
   "type": "object",
   "required": [
     "schema",
@@ -28,10 +28,10 @@
   ],
   "properties": {
     "schema": {
-      "const": "soulidity.scene-engine.immutable-release.v1"
+      "const": "soulidity.infinite-flow-engine.immutable-release.v1"
     },
     "package_name": {
-      "const": "soulidity_scene_engine"
+      "const": "infinite_flow_engine"
     },
     "package_id": {
       "type": "string"

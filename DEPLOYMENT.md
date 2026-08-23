@@ -1,4 +1,6 @@
-# Immutable deployment
+# Infinite Flow Engine immutable release procedure
+
+> Status: blocked until the dependency, provenance, source-verification, and mainnet dry-run requirements below are satisfied.
 
 ## Acceptance rule
 
@@ -8,7 +10,7 @@ stabilizes type identity; it does not prevent upgrades.
 The only accepted initial publication is one PTB:
 
 ```text
-publish soulidity_scene_engine -> upgrade_cap
+publish infinite_flow_engine -> upgrade_cap
 0x2::package::make_immutable(upgrade_cap)
 ```
 
@@ -150,7 +152,7 @@ the standalone tokens `test`, `fixture`, `example`, `sample`, `dummy`, `placehol
 Execution is intentionally guarded:
 
 ```bash
-export SOULIDITY_IMMUTABLE_CONFIRM=publish-and-destroy-upgrade-cap
+export INFINITE_FLOW_ENGINE_IMMUTABLE_CONFIRM=publish-and-destroy-upgrade-cap
 
 ./scripts/publish-immutable.sh \
   --execute \
@@ -199,9 +201,9 @@ Do not publish/create any production SceneVersion until all are true:
 - an independent operator reviewed the transaction digest and manifest.
 
 `SceneVersion.rule_package` uses an original package address to bind a witness type, but that field
-does not prove the external game template package is immutable. A Fully On-chain Scene must apply
-the same atomic publish + `make_immutable` acceptance to its Expedition/Paper Theater rule package
-before registering the version.
+does not prove the external game template package is immutable. A fully on-chain Scene must apply
+the same atomic publish + `make_immutable` acceptance to its external rule package before
+registering the version.
 
 ## 7. Failure handling
 
@@ -210,4 +212,5 @@ transaction succeeds but local effects/inventory verification cannot complete, d
 SceneVersion. Re-query the digest and sender inventory independently, regenerate evidence without
 republishing, and obtain release review.
 
-This repository contains tooling only; no package is published by the checked-in workflow itself.
+This repository contains Move contracts, an SDK, and guarded release tooling. The checked-in
+workflow does not publish a package by itself.

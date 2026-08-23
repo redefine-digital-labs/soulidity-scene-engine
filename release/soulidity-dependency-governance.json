@@ -1,5 +1,5 @@
 {
-  "schema": "soulidity.scene-engine.dependency-observations.v1",
+  "schema": "soulidity.infinite-flow-engine.dependency-observations.v1",
   "reviewed": false,
   "release_blockers": [
     {

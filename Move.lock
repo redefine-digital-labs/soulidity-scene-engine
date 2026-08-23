@@ -70,17 +70,17 @@ use_environment = "mainnet"
 manifest_digest = "F5EE3601B0F0F292A09B1CF6BFF941E8BCD70C7624692070796849E0B7FB337B"
 deps = { Sui = "Sui_2", WAL = "WAL" }
 
+[pinned.mainnet.infinite_flow_engine]
+source = { root = true }
+use_environment = "mainnet"
+manifest_digest = "D09D8DB522097353CD8E103C9F796C3297844DC03AF5F1AFD78C5F04ABCD1FDB"
+deps = { soulidity = "soulidity", std = "MoveStdlib", sui = "Sui" }
+
 [pinned.mainnet.soulidity]
 source = { local = "vendor/soulidity" }
 use_environment = "mainnet"
 manifest_digest = "9E647606454E3E3994B95FBF3E0CF7208CFFBEAA19C7DC75052F65F2198AF068"
 deps = { Kiosk = "Kiosk", Walrus = "Walrus", stablecoin = "stablecoin", std = "MoveStdlib", sui = "Sui", sui_extensions = "sui_extensions", usdc = "usdc" }
-
-[pinned.mainnet.soulidity_scene_engine]
-source = { root = true }
-use_environment = "mainnet"
-manifest_digest = "D09D8DB522097353CD8E103C9F796C3297844DC03AF5F1AFD78C5F04ABCD1FDB"
-deps = { soulidity = "soulidity", std = "MoveStdlib", sui = "Sui" }
 
 [pinned.mainnet.stablecoin]
 source = { git = "https://github.com/circlefin/stablecoin-sui.git", subdir = "packages/stablecoin", rev = "d0904aec1bbe46b38f811654070032363a5a2966" }

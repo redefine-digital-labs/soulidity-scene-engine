@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://soulidity.dev/schemas/scene-engine-source-verification-evidence-v1.json",
+  "$id": "https://soulidity.dev/schemas/infinite-flow-engine-source-verification-evidence-v1.json",
   "title": "Soulidity upstream on-chain source verification evidence",
   "type": "object",
   "required": [
@@ -22,7 +22,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "soulidity.scene-engine.source-verification-evidence.v1"
+      "const": "soulidity.infinite-flow-engine.source-verification-evidence.v1"
     },
     "mode": {
       "const": "sui-client-verify-source"

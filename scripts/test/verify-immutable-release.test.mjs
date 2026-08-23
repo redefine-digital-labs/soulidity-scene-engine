@@ -16,7 +16,7 @@ import {
 const testDirectory = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(testDirectory, '../..')
 const committedVendorRoot = path.join(root, 'vendor/soulidity')
-const runtimeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-engine-release-gate-'))
+const runtimeRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'infinite-flow-engine-release-gate-'))
 const vendorRoot = path.join(runtimeRoot, 'vendor/soulidity')
 fs.cpSync(committedVendorRoot, vendorRoot, { recursive: true })
 
@@ -46,14 +46,14 @@ function artifactHash(value) {
 }
 
 const dryRunEvidence = {
-  schema: 'soulidity.scene-engine.ptb-dry-run-evidence.v1',
+  schema: 'soulidity.infinite-flow-engine.ptb-dry-run-evidence.v1',
   mode: 'sui-client-ptb-dry-run',
   network: 'mainnet',
   chain_id: '35834a8a',
   sender,
   source_commit: sourceCommit,
   move_lock_sha256: moveLockSha256,
-  package_name: 'soulidity_scene_engine',
+  package_name: 'infinite_flow_engine',
   atomic_publish_and_immutable: true,
   immutable_call: '0x2::package::make_immutable',
   sui_cli_version: 'sui 1.75.2',
@@ -72,7 +72,7 @@ const dryRunEvidence = {
 const dryRunEvidenceSha256 = artifactHash(dryRunEvidence)
 
 const sourceVerificationEvidence = {
-  schema: 'soulidity.scene-engine.source-verification-evidence.v1',
+  schema: 'soulidity.infinite-flow-engine.source-verification-evidence.v1',
   mode: 'sui-client-verify-source',
   network: 'mainnet',
   chain_id: '35834a8a',
@@ -91,7 +91,7 @@ const sourceVerificationEvidence = {
 const sourceVerificationEvidenceSha256 = artifactHash(sourceVerificationEvidence)
 
 const validAttestation = {
-  schema: 'soulidity.scene-engine.dependencies.v1',
+  schema: 'soulidity.infinite-flow-engine.dependencies.v1',
   purpose: 'immutable_release',
   reviewed: true,
   network: 'mainnet',
@@ -182,7 +182,7 @@ test('rejects an empty or minimal dependency attestation', () => {
   )
   assert.throws(
     () => validateDependencyAttestation({
-      schema: 'soulidity.scene-engine.dependencies.v1',
+      schema: 'soulidity.infinite-flow-engine.dependencies.v1',
       reviewed: true,
       dependencies: [],
     }, context),
@@ -261,7 +261,7 @@ test('rejects stale chain observations and artifacts', () => {
 
 test('rejects non-production reviewers and dry-run substitution', () => {
   for (const reviewer of [
-    'scene-engine-release-test',
+    'infinite-flow-engine-release-test',
     'fixture reviewer',
     'example approver',
     'synthetic security',

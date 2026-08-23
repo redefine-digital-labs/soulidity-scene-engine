@@ -1,7 +1,7 @@
-module soulidity_scene_engine::runtime;
+module infinite_flow_engine::runtime;
 
 use soulidity::soul::{Self as soul, SoulState};
-use soulidity_scene_engine::registry::{
+use infinite_flow_engine::registry::{
     Self as registry,
     SceneAdminCap,
     SceneRegistry,
@@ -2143,7 +2143,7 @@ public fun resolve_seeded_for_testing<T: drop>(
     assert_cap_and_version(cap, version, run);
     let settlement_deadline_ms =
         prepare_random_turn(run, success_threshold, failure_damage, success_resource, now_ms);
-    let mut generator = random::new_generator_from_seed_for_testing(b"scene-engine-test");
+    let mut generator = random::new_generator_from_seed_for_testing(b"infinite-flow-engine-test");
     let roll = generator.generate_u64_in_range(1, 100);
     commit_roll(run, roll, b"test-draw-transaction", settlement_deadline_ms);
 }

@@ -1,8 +1,8 @@
 #[test_only]
-module soulidity_scene_engine::runtime_tests;
+module infinite_flow_engine::runtime_tests;
 
-use soulidity_scene_engine::mock_template::{Self as mock, MOCK_TEMPLATE};
-use soulidity_scene_engine::registry::{
+use infinite_flow_engine::mock_template::{Self as mock, MOCK_TEMPLATE};
+use infinite_flow_engine::registry::{
     Self as registry,
     RegistryAdminCap,
     SceneAdminCap,
@@ -11,7 +11,7 @@ use soulidity_scene_engine::registry::{
     SceneTemplateCap,
     SceneVersion,
 };
-use soulidity_scene_engine::runtime::{
+use infinite_flow_engine::runtime::{
     Self as runtime,
     RewardVault,
     SceneTreasury,
@@ -317,7 +317,7 @@ fun cross_module_template_completes_solo_run() {
 }
 
 #[test]
-#[expected_failure(abort_code = 107, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 107, location = infinite_flow_engine::runtime)]
 fun run_cannot_finalize_twice() {
     let mut ctx = new_context(OWNER, 2);
     let (
@@ -367,7 +367,7 @@ fun run_cannot_finalize_twice() {
 }
 
 #[test]
-#[expected_failure(abort_code = 110, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 110, location = infinite_flow_engine::runtime)]
 fun random_capacity_fails_before_draw() {
     let mut ctx = new_context(OWNER, 3);
     let (
@@ -532,7 +532,7 @@ fun explicit_roll_test_adapter_covers_failure() {
 }
 
 #[test]
-#[expected_failure(abort_code = 113, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 113, location = infinite_flow_engine::runtime)]
 fun explicit_roll_test_adapter_rejects_out_of_range_roll() {
     let mut ctx = new_context(OWNER, 39);
     let (
@@ -560,7 +560,7 @@ fun explicit_roll_test_adapter_rejects_out_of_range_roll() {
 }
 
 #[test]
-#[expected_failure(abort_code = 131, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 131, location = infinite_flow_engine::runtime)]
 fun committed_random_result_cannot_apply_twice() {
     let mut ctx = new_context(OWNER, 34);
     let (
@@ -592,7 +592,7 @@ fun committed_random_result_cannot_apply_twice() {
 }
 
 #[test]
-#[expected_failure(abort_code = 128, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 128, location = infinite_flow_engine::runtime)]
 fun random_settlement_rejects_draw_transaction() {
     let mut ctx = new_context(OWNER, 35);
     let (
@@ -622,7 +622,7 @@ fun random_settlement_rejects_draw_transaction() {
 }
 
 #[test]
-#[expected_failure(abort_code = 132, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 132, location = infinite_flow_engine::runtime)]
 fun continue_rejects_unsettled_committed_draw() {
     let mut ctx = new_context(OWNER, 36);
     let (
@@ -659,7 +659,7 @@ fun continue_rejects_unsettled_committed_draw() {
 }
 
 #[test]
-#[expected_failure(abort_code = 128, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 128, location = infinite_flow_engine::runtime)]
 fun random_result_unreadable_in_draw_transaction() {
     let mut ctx = new_context(OWNER, 14);
     let (
@@ -688,7 +688,7 @@ fun random_result_unreadable_in_draw_transaction() {
 }
 
 #[test]
-#[expected_failure(abort_code = 128, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 128, location = infinite_flow_engine::runtime)]
 fun finalize_rejects_draw_transaction() {
     let mut ctx = new_context(OWNER, 15);
     let (
@@ -726,7 +726,7 @@ fun finalize_rejects_draw_transaction() {
 }
 
 #[test]
-#[expected_failure(abort_code = 102, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 102, location = infinite_flow_engine::runtime)]
 fun changed_epoch_cannot_act() {
     let mut ctx = new_context(OWNER, 4);
     let (
@@ -753,7 +753,7 @@ fun changed_epoch_cannot_act() {
 }
 
 #[test]
-#[expected_failure(abort_code = 126, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 126, location = infinite_flow_engine::runtime)]
 fun run_rejects_replacement_scene_version() {
     let mut ctx = new_context(OWNER, 12);
     let (
@@ -883,7 +883,7 @@ fun pre_draw_timeout_refunds_and_clears_profile() {
 }
 
 #[test]
-#[expected_failure(abort_code = 116, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 116, location = infinite_flow_engine::runtime)]
 fun outcome_cannot_exceed_entry_policy() {
     let mut ctx = new_context(OWNER, 7);
     let (
@@ -936,7 +936,7 @@ fun outcome_cannot_exceed_entry_policy() {
 }
 
 #[test]
-#[expected_failure(abort_code = 13, location = soulidity_scene_engine::registry)]
+#[expected_failure(abort_code = 13, location = infinite_flow_engine::registry)]
 fun one_profile_per_soul() {
     let mut ctx = new_context(OWNER, 8);
     let (mut registry_obj, registry_cap) =
@@ -949,7 +949,7 @@ fun one_profile_per_soul() {
 }
 
 #[test]
-#[expected_failure(abort_code = 119, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 119, location = infinite_flow_engine::runtime)]
 fun treasury_rejects_wrong_admin() {
     let mut ctx = new_context(OWNER, 9);
     let (
@@ -977,7 +977,7 @@ fun treasury_rejects_wrong_admin() {
 }
 
 #[test]
-#[expected_failure(abort_code = 120, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 120, location = infinite_flow_engine::runtime)]
 fun treasury_rejects_overdraw() {
     let mut ctx = new_context(OWNER, 11);
     let (
@@ -1084,7 +1084,7 @@ fun post_draw_timeout_charges_abandonment_and_releases_reserve() {
 }
 
 #[test]
-#[expected_failure(abort_code = 129, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 129, location = infinite_flow_engine::runtime)]
 fun profile_rejects_concurrent_run() {
     let mut ctx = new_context(OWNER, 21);
     let (
@@ -1124,7 +1124,7 @@ fun profile_rejects_concurrent_run() {
 }
 
 #[test]
-#[expected_failure(abort_code = 118, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 118, location = infinite_flow_engine::runtime)]
 fun concurrent_runs_cannot_oversell_reward_vault() {
     let mut ctx = new_context(OWNER, 22);
     let soul_one = object::id_from_address(SOUL_ID_ADDR);
@@ -1179,7 +1179,7 @@ fun concurrent_runs_cannot_oversell_reward_vault() {
 }
 
 #[test]
-#[expected_failure(abort_code = 117, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 117, location = infinite_flow_engine::runtime)]
 fun finalize_rejects_replacement_vault() {
     let mut ctx = new_context(OWNER, 23);
     let (
@@ -1224,7 +1224,7 @@ fun finalize_rejects_replacement_vault() {
 }
 
 #[test]
-#[expected_failure(abort_code = 119, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 119, location = infinite_flow_engine::runtime)]
 fun abort_rejects_replacement_treasury() {
     let mut ctx = new_context(OWNER, 24);
     let (
@@ -1421,7 +1421,7 @@ fun near_deadline_draw_gets_full_settlement_window() {
 }
 
 #[test]
-#[expected_failure(abort_code = 6, location = soulidity_scene_engine::registry)]
+#[expected_failure(abort_code = 6, location = infinite_flow_engine::registry)]
 fun version_rejects_timeout_over_seven_days() {
     let _config = config_with_timeout(16, 0, 604_800_001);
     abort 999
@@ -1456,7 +1456,7 @@ fun transferred_soul_owner_recovers_immutable_injury_receipt() {
 }
 
 #[test]
-#[expected_failure(abort_code = 116, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 116, location = infinite_flow_engine::runtime)]
 fun injury_duration_cannot_exceed_seven_days() {
     let mut ctx = new_context(OWNER, 29);
     let (
@@ -1509,7 +1509,7 @@ fun injury_duration_cannot_exceed_seven_days() {
 }
 
 #[test]
-#[expected_failure(abort_code = 116, location = soulidity_scene_engine::runtime)]
+#[expected_failure(abort_code = 116, location = infinite_flow_engine::runtime)]
 fun display_attribute_score_has_hard_cap() {
     let mut ctx = new_context(OWNER, 30);
     let (
@@ -1625,7 +1625,7 @@ fun keeper_continue_preserves_committed_abandonment_flag() {
 }
 
 #[test]
-#[expected_failure(abort_code = 12, location = soulidity_scene_engine::registry)]
+#[expected_failure(abort_code = 12, location = infinite_flow_engine::registry)]
 fun template_pause_still_blocks_new_run_entry() {
     let mut ctx = new_context(OWNER, 32);
     let (

@@ -1,178 +1,148 @@
-# Architecture
+# Infinite Flow Engine Architecture
 
-## 1. 信任边界
+## 1. Trust boundary
 
-Scene Engine 提供通用安全骨架；外部模板包负责具体玩法。
+Infinite Flow Engine provides the shared safety model. External template packages define game-specific rules.
 
 ```text
 Soulidity SoulState
   current_owner + ownership_epoch
-              │
-              ▼
-Scene Engine ──────────────── frozen SceneVersion
+              |
+              v
+Infinite Flow Engine -------- frozen SceneVersion
   Profile / Run / Escrow       rule package + template type
   Reserve / Receipt / Outcome  limits + hashes + namespace
-              │
-              ▼
+              |
+              v
 External Template Package
   private witness T
   wallet-facing facade
   deterministic rule table
 ```
 
-后端和 Indexer 没有结果签名权限；对象和事件足以重建一局。模板私有 witness
-阻止外部调用者绕开规则参数，但模板源码本身仍需审计。
+Backends and indexers have no authority to sign outcomes. Objects and events are sufficient to verify lifecycle, settlement, final state, and rolling commitments. Exact action replay also requires transaction inputs or commitment preimages retained by the template or indexer. A private template witness prevents callers from bypassing rule parameters, but each template package still requires an independent code review.
 
-## 2. Scene 供给与暂停
+## 2. Scene supply and pause semantics
 
-`SceneRegistry` 保存版本发现索引和 Soul→Profile 唯一映射。`SceneRoot` 是稳定
-Scene 身份；`SceneVersion` freeze 后固定：
+`SceneRegistry` stores the version-discovery index and the unique Soul-to-Profile mapping. `SceneRoot` is the stable Scene identity. A frozen `SceneVersion` pins:
 
-- witness original package、Template ID 和规则版本；
-- Manifest/内容哈希、最低 Runtime/视觉等级；
-- 回合、超时、事件、伤害、物品和 Injury 上限；
-- Entry Fee、最大损失/奖励、Outcome Schema、namespace 和预留 bps。
+- witness original package, template ID, and rule version;
+- manifest/content hashes and minimum runtime/visual levels;
+- turn, timeout, event, damage, item, and Injury limits;
+- entry fee, maximum loss/reward, Outcome schema, namespace, and reserved basis points.
 
-Registry、Scene 与 Template pause 都是 entry gate，只阻止发布或新 Run。已存在
-Run 改用 `assert_template_identity`，忽略后来发生的 pause；Creator 不能在玩家
-Escrow 或 draw 后用暂停卡住 settle。
+Registry, Scene, and template pause flags are entry gates. They block publication or new Runs but do not block settlement of an existing Run. Active Runs use `assert_template_identity` rather than a pause-aware capability check, so a creator cannot trap player escrow after entry.
 
-创建 Run 时 Engine 强制 `min_runtime_version <= runtime::VERSION`，并要求
-Avatar `visual_mode >= min_visual_level`。`max_events` 是模板配置，模板发布前必须
-模拟自己的最短可完成路径，确保所有固定事件能够容纳。
+Run creation enforces `min_runtime_version <= runtime::VERSION` and requires the avatar's `visual_mode` to satisfy `min_visual_level`. A template must simulate its shortest valid path before publication and choose a `max_events` capacity that can hold every mandatory event.
 
-## 3. Soul 连续性
+## 3. Soul continuity
 
-`SoulPlayProfile` 由 Registry 保证每个 Soul ID 最多一个，并保存：
+`SceneRegistry` permits at most one `SoulPlayProfile` per Soul ID. The Profile records:
 
-- 创建/最近使用 ownership epoch；
-- 完成、失败、中止和 committed abandonment 次数；
-- 唯一 `active_run_id`；
-- 最近 Receipt/Outcome 与当前 Injury ID；
-- 硬上限的全局“总历练”展示分。
+- creation and latest ownership epochs;
+- completed, failed, aborted, and committed-abandonment counts;
+- one `active_run_id`;
+- latest Receipt/Outcome and current Injury IDs;
+- a capped global display score.
 
-Profile 没有历史向量；历史由 frozen Receipt/Outcome 与事件承载。`new_solo_run`
-原子占用 active slot，Finalize/Timeout/ownership abort 必须匹配该 Run 后清除。
-这阻止同一 Soul 并发覆盖 Injury、latest Outcome 或计数。
+The Profile stores no history vector. Frozen Receipts, Outcomes, and events carry history. `new_solo_run` atomically claims the active slot. Finalize and both abort paths must match that Run before clearing it.
 
-Ownership epoch 改变后旧 Owner 不能行动。ownership abort 不写
-AcceptedOutcome、属性、伤病或 failed counter，但会写 factual Receipt、
-`aborted_runs/latest_receipt_id` 并清 active slot。
+After an ownership-epoch change, the old owner cannot act. An ownership abort creates a factual Receipt and updates `aborted_runs` and `latest_receipt_id`, but it does not create an AcceptedOutcome or modify attributes, Injury, or the failed counter.
 
-`attribute_score` 是 permissionless Scene 都可影响的展示聚合，不是跨 Scene
-权限或经济真值。可信养成按 `AcceptedOutcome.namespace` 流水聚合；P1 再提供
-有界 namespace ledger。
+`attribute_score` is an untrusted display aggregate because permissionless Scenes can affect it. Trusted progression must aggregate `AcceptedOutcome` facts within an approved namespace. A bounded namespace ledger remains future work.
 
-## 4. Run、版本与经济对象固定
+## 4. Pinned Run, version, and economy objects
 
-每局是独立共享 `SoloRun`。创建时固定：
+Each `SoloRun` is an independent shared object. Creation pins:
 
-- Scene Root/Version/Rule Package/Template ID；
-- Soul/Profile/Owner/ownership epoch；
-- 唯一 RewardVault ID 与 Treasury ID；
-- OutcomePolicy 与 RunAvatarSnapshot；
-- 回合、超时、事件、伤害上限；
-- Escrow、`abandon_loss`、永久 `has_committed_draw`；
-- 从 RewardVault 取出的 `max_reward` reserve。
+- Scene Root, SceneVersion, rule package, and template ID;
+- Soul, Profile, owner, and ownership epoch;
+- the exact RewardVault and SceneTreasury IDs;
+- OutcomePolicy and RunAvatarSnapshot;
+- turn, timeout, event, and damage limits;
+- escrow, `abandon_loss`, and permanent `has_committed_draw`;
+- the `max_reward` reserve withdrawn from RewardVault.
 
-后续模板调用必须提供固定 SceneVersion/TemplateCap；Finalize 和两个 abort 还必须
-提供精确 Profile、Vault、Treasury object ID，仅同 Scene Root 不足。
+Every template call must supply the pinned SceneVersion and TemplateCap. Finalize and abort also require the exact Profile, Vault, and Treasury; another object under the same Scene Root is insufficient.
 
-Profile active slot 与 Reward reserve 同时解决两种并发风险：同一 Soul 不能并发
-写 Profile；同一 Vault 的多个 Soul Run 不能超卖未来奖励。
+The Profile slot and reward reserve address separate concurrency risks: one Soul cannot concurrently mutate one Profile, and concurrent Runs cannot oversell one Vault.
 
-## 5. 随机与 keeper
+## 5. Randomness and keepers
 
-`resolve_random_turn` 的固定顺序：
+`resolve_random_turn` follows a fixed order:
 
-1. 校验 Owner/Epoch、版本/cap identity、phase、deadline；
-2. 校验阈值、伤害、资源、事件容量和算术；
-3. 在 draw 前锁定 threshold、`hp_if_failure`、`resource_if_success`，并计算完整
-   settlement deadline、记录交易 digest；
-4. 创建 `RandomGenerator`，只抽一次 `1..=100`；
-5. 进入无 assertion、动态查找、对象创建或外部回调的固定收尾；
-6. 只写 roll、digest、永久 committed 标记、刷新 deadline 与固定事件/phase；
-7. 下一笔交易调用 `settle_committed_random_result<T>`，从锁定参数和 roll
-   一次性更新 HP/resource、清空 spec 并发出 `RandomResolved`。
+1. validate owner/epoch, version/cap identity, phase, and deadline;
+2. validate thresholds, damage, resources, event capacity, and arithmetic;
+3. lock the threshold, failure HP, success resource, settlement deadline, and transaction digest;
+4. create one `RandomGenerator` and draw exactly once from 1 through 100;
+5. enter a fixed tail with no assertions, dynamic lookups, object creation, or external callbacks;
+6. store the roll, digest, permanent committed flag, refreshed deadline, event, and phase;
+7. apply the locked result once in a later call to `settle_committed_random_result<T>`.
 
-事件容量或 deadline 算术因此在 draw 前失败，不会形成看到坏结果后回滚重抽的
-通道。标准交互：
+Capacity and arithmetic failures therefore occur before the draw, removing a choose-to-abort-after-observing-results channel.
 
 ```text
-Tx A: draw-and-lock（模板 facade 的最后一个规则调用）
+Tx A: draw and lock (the template facade's final rule call)
 Tx B: deterministic one-shot settle + read/record/open/continue/finalize
 ```
 
-Tx B settle 与其后的 committed API 均可由 keeper 发起，只省略
-`sender == owner_at_entry`，仍验证实时 Soul ID/Owner/epoch、模板/版本、phase
-与 deadline。未 settle 不能 open、continue 或 finalize，已 settle 不能二次应用。
-Route/action 与 draw 始终是 Owner-only。
+Transaction B and subsequent committed APIs may be called by a keeper. They omit only the sender-equals-entry-owner check; live Soul identity, owner, epoch, template, version, phase, and deadline checks remain. Route choice, action submission, and the draw are always owner-only.
 
-跨包仍需审计：模板 facade 在 Engine 返回后仍持有 `&Random`。合格的 draw facade
-必须立即返回，PTB 不得追加依赖随机结果的可失败调用。
+Settlement must happen before open, continue, or finalize. A committed result cannot be applied twice. The external template remains part of the review boundary because it still holds `&Random` after the engine call; a valid draw facade must return immediately.
 
-## 6. Finalize 与 Abort
+## 6. Finalize and abort
 
-模板在 committed draw 后构造 `OutcomeDelta`；Engine 以 Entry Policy 和
-SceneVersion 双重限幅。
+After committed settlement, the template constructs an `OutcomeDelta`. The engine bounds it against both the entry policy and the frozen SceneVersion.
 
 ```text
 RewardVault --max_reward reserve--> Run
-Run Escrow --asset loss/abandon loss--> exact SceneTreasury
-Run Escrow --rest--> escrow_provider
-Run Reward Reserve --reward--> owner_at_entry
-Run Reward Reserve --unused/abort--> exact RewardVault
+Run Escrow --loss/abandonment-----> exact SceneTreasury
+Run Escrow --remainder------------> escrow_provider
+Run Reward Reserve --reward-------> owner_at_entry
+Run Reward Reserve --unused/abort-> exact RewardVault
 
 Finalize:
   SoloRun.finalized = true
   + clear Profile.active_run_id
   + frozen RunReceipt
   + frozen AcceptedOutcome
-  + optional frozen Soul-bound badge / address-owned unbound item
+  + optional frozen Soul-bound badge / address-owned item
   + optional frozen recoverable Injury fact
 ```
 
-draw 前 abort 全退 Escrow；任意 draw 一旦提交，`has_committed_draw` 永久为真，
-后续 timeout/ownership abort 扣 entry-approved `abandon_loss`，其余退回。
-Reward reserve 在所有 abort 中全退 Vault。Receipt 固定
-`had_committed_draw/random_method/abort_reason/loss_amount`。
+An abort before the first committed draw refunds all escrow. Once any draw is committed, `has_committed_draw` remains true, so a later timeout or ownership abort deducts the entry-approved `abandon_loss` and refunds the rest. Every abort returns the entire unused reward reserve.
 
-交易原子性与 `finalized` 检查保证一个 Run 不能二次付款或产生第二份 Receipt。
-Abort Event/Receipt 是外部游戏 reconciler 的事实源：游戏包若另存 lifecycle，
-必须监听并同步 Engine 的 permissionless abort。
+Transaction atomicity and the `finalized` guard prevent duplicate payment or a second Receipt. External games must treat the engine's Run phase, `RunAborted` event, and Receipt as lifecycle facts because permissionless aborts can bypass a game package's own session object.
 
-## 7. 物品、Injury 与记忆
+## 7. Items, Injury, and memory
 
-- `action_digest` 是固定大小滚动承诺；
-- frozen `RunReceipt` 是整局凭证；
-- frozen `AcceptedOutcome` 是 namespace 化 Soul 结果；
-- bound `GameItem` freeze 为 Soul-bound badge，按 Soul/source receipt/version
-  校验，不按 sender custody；
-- unbound Item 才转给地址；
-- Injury freeze 为永久事实，恢复只清 Profile pointer，不消费凭证。
+- `action_digest` is a fixed-size rolling commitment;
+- frozen `RunReceipt` is a complete Run fact;
+- frozen `AcceptedOutcome` is a namespaced Soul result;
+- a bound `GameItem` is a frozen Soul-bound badge keyed by Soul, source Receipt, and SceneVersion;
+- an unbound item transfers to an address;
+- an Injury is a frozen historical fact, while recovery clears only the Profile pointer.
 
-Soul 转手后的新 Owner 可以借用原 Injury，在 `recover_at_ms` 后恢复。单次 Injury
-最长 7 天。P0 没有可变耐久、装备库存或 SoulInventory；`durability` 只是发行
-快照。
+A new Soul owner can borrow the original Injury and recover after `recover_at_ms`. A single Injury is capped at seven days. P0 does not include mutable durability, equipment storage, or a SoulInventory.
 
-Narrative Markdown 由 Soul Owner/授权代理在上层写入；Engine 不获得通用写权限。
+Higher-level Soul owner or delegated-agent flows may write narrative Markdown. The engine receives no general authority to alter a Soul's narrative memory.
 
-## 8. 视觉
+## 8. Visual state
 
-视觉像素不逐像素上链。SceneVersion 固定 Manifest/内容哈希，
-RunAvatarSnapshot 固定图像引用、Maker、Recipe、Projection、授权与 Loadout
-哈希。视觉资源失效时，Runtime 仍可按链上状态用基础棋子重放。
+Pixels are not stored individually on-chain. SceneVersion pins manifest and content hashes. RunAvatarSnapshot pins image references plus Maker, Recipe, Projection, authorization, and loadout hashes. If an off-chain visual asset disappears, the on-chain Run can still be replayed with a basic representation.
 
-## 9. 发布与依赖治理
+## 9. Release and dependency governance
 
-Fully On-chain release 必须在一个 PTB 中 publish，并把返回 UpgradeCap 传给
-`0x2::package::make_immutable`。只有同一 PTB 的真实 `--dry-run` 与最终 effects、
-发布者 UpgradeCap inventory、以及上游包的独立 `verify-source --verify-deps` 都
-通过后，才允许创建 SceneVersion。`--preview` 与 Original ID 本身都不证明实现
-不可升级或可被当前 VM 接受。
+A fully on-chain release must publish the package and pass the returned UpgradeCap to `0x2::package::make_immutable` in the same PTB. A package original ID does not prove immutability.
 
-`vendor/soulidity` 固定可复现编译输入，但链上 Soulidity mainnet/testnet 包当前
-仍有 address-owned compatible-policy UpgradeCap。Engine 自身 immutable 不会冻结
-依赖函数实现，因此每次 release 都必须附带并复核 dependency attestation；其中
-必须绑定准确上游 Git commit、vendored tree hash、目标链上 package 和新鲜 source
-verification artifact。当前 local snapshot provenance 会使发布门禁失败关闭。
+Production Scene creation requires all of the following:
+
+- a successful real `--dry-run` for the atomic publish-and-immutable PTB;
+- final effects proving exactly one package was published and no UpgradeCap remains;
+- publisher UpgradeCap inventory evidence;
+- successful upstream `verify-source --verify-deps`;
+- reviewed, source-bound, network-specific dependency attestation.
+
+`vendor/soulidity` fixes the compile input, but the recorded mainnet/testnet Soulidity packages still have address-owned compatible-policy UpgradeCaps. An immutable Infinite Flow Engine cannot freeze code behind an upgradeable dependency. Every release must therefore disclose and re-verify that trust boundary.
+
+The checked-in local snapshot provenance, unresolved dependency graph, and missing production source-verification evidence intentionally keep the release gate closed. See [DEPLOYMENT.md](DEPLOYMENT.md).

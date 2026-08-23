@@ -1,4 +1,4 @@
-module soulidity_scene_engine::registry;
+module infinite_flow_engine::registry;
 
 use std::type_name;
 use sui::event;

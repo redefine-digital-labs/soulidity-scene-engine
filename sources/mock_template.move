@@ -1,12 +1,12 @@
 #[test_only]
-module soulidity_scene_engine::mock_template;
+module infinite_flow_engine::mock_template;
 
 //! A deliberately separate module that proves the P0 ABI is composable.
 //! Real game packages define their own zero-field witness and expose the same
 //! wallet-facing facade without changing the engine.
 
 use soulidity::soul::SoulState;
-use soulidity_scene_engine::registry::{
+use infinite_flow_engine::registry::{
     SceneAdminCap,
     SceneRegistry,
     SceneRoot,
@@ -14,7 +14,7 @@ use soulidity_scene_engine::registry::{
     SceneVersion,
     VersionConfig,
 };
-use soulidity_scene_engine::runtime::{
+use infinite_flow_engine::runtime::{
     OutcomeDelta,
     OutcomePolicy,
     RewardVault,
@@ -37,7 +37,7 @@ public fun publish(
     config: VersionConfig,
     ctx: &mut TxContext,
 ): (SceneVersion, SceneTemplateCap<MOCK_TEMPLATE>) {
-    soulidity_scene_engine::registry::publish_version(
+    infinite_flow_engine::registry::publish_version(
         MOCK_TEMPLATE {},
         registry_obj,
         root,
@@ -54,7 +54,7 @@ public fun publish_shared(
     config: VersionConfig,
     ctx: &mut TxContext,
 ) {
-    soulidity_scene_engine::registry::publish_version_shared(
+    infinite_flow_engine::registry::publish_version_shared(
         MOCK_TEMPLATE {},
         registry_obj,
         root,
@@ -79,7 +79,7 @@ public fun new_run(
     clock: &Clock,
     ctx: &mut TxContext,
 ): SoloRun {
-    soulidity_scene_engine::runtime::new_solo_run(
+    infinite_flow_engine::runtime::new_solo_run(
         MOCK_TEMPLATE {},
         cap,
         registry_obj,
@@ -105,7 +105,7 @@ public fun lock(
     clock: &Clock,
     ctx: &TxContext,
 ) {
-    soulidity_scene_engine::runtime::lock_run(
+    infinite_flow_engine::runtime::lock_run(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -124,7 +124,7 @@ public fun begin(
     clock: &Clock,
     ctx: &TxContext,
 ) {
-    soulidity_scene_engine::runtime::begin_route_choice(
+    infinite_flow_engine::runtime::begin_route_choice(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -145,7 +145,7 @@ public fun choose(
     clock: &Clock,
     ctx: &TxContext,
 ) {
-    soulidity_scene_engine::runtime::choose_route(
+    infinite_flow_engine::runtime::choose_route(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -168,7 +168,7 @@ public fun submit(
     clock: &Clock,
     ctx: &TxContext,
 ) {
-    soulidity_scene_engine::runtime::submit_action(
+    infinite_flow_engine::runtime::submit_action(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -192,7 +192,7 @@ public fun resolve(
     ctx: &mut TxContext,
 ) {
     // Mock rule table: 60% success, 12 HP loss, +1 resource.
-    soulidity_scene_engine::runtime::resolve_random_turn(
+    infinite_flow_engine::runtime::resolve_random_turn(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -215,7 +215,7 @@ public fun open_continue(
     clock: &Clock,
     ctx: &TxContext,
 ) {
-    soulidity_scene_engine::runtime::open_continue_or_retreat(
+    infinite_flow_engine::runtime::open_continue_or_retreat(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -234,7 +234,7 @@ public fun open_committed(
     clock: &Clock,
     ctx: &TxContext,
 ) {
-    soulidity_scene_engine::runtime::open_committed_continue_or_retreat(
+    infinite_flow_engine::runtime::open_committed_continue_or_retreat(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -253,7 +253,7 @@ public fun settle_committed(
     clock: &Clock,
     ctx: &TxContext,
 ): (u64, u64, u64) {
-    soulidity_scene_engine::runtime::settle_committed_random_result(
+    infinite_flow_engine::runtime::settle_committed_random_result(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -270,7 +270,7 @@ public fun committed_result(
     run: &SoloRun,
     ctx: &TxContext,
 ): (u64, u64, u64) {
-    soulidity_scene_engine::runtime::committed_random_result(
+    infinite_flow_engine::runtime::committed_random_result(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -287,7 +287,7 @@ public fun continue_run(
     clock: &Clock,
     ctx: &TxContext,
 ) {
-    soulidity_scene_engine::runtime::continue_run(
+    infinite_flow_engine::runtime::continue_run(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -306,7 +306,7 @@ public fun continue_committed(
     clock: &Clock,
     ctx: &TxContext,
 ) {
-    soulidity_scene_engine::runtime::continue_committed_run(
+    infinite_flow_engine::runtime::continue_committed_run(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -327,7 +327,7 @@ public fun record_committed(
     clock: &Clock,
     ctx: &TxContext,
 ) {
-    soulidity_scene_engine::runtime::record_committed_template_event(
+    infinite_flow_engine::runtime::record_committed_template_event(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -352,7 +352,7 @@ public fun finalize(
     clock: &Clock,
     ctx: &mut TxContext,
 ) {
-    soulidity_scene_engine::runtime::finalize_run(
+    infinite_flow_engine::runtime::finalize_run(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -379,7 +379,7 @@ public fun finalize_committed(
     clock: &Clock,
     ctx: &mut TxContext,
 ) {
-    soulidity_scene_engine::runtime::finalize_committed_run(
+    infinite_flow_engine::runtime::finalize_committed_run(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -412,7 +412,7 @@ public fun new_run_for_testing(
     now_ms: u64,
     ctx: &mut TxContext,
 ): SoloRun {
-    soulidity_scene_engine::runtime::new_solo_run_for_testing(
+    infinite_flow_engine::runtime::new_solo_run_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -438,7 +438,7 @@ public fun lock_for_testing(
     epoch: u64,
     now_ms: u64,
 ) {
-    soulidity_scene_engine::runtime::lock_run_for_testing(
+    infinite_flow_engine::runtime::lock_run_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -458,7 +458,7 @@ public fun begin_for_testing(
     epoch: u64,
     now_ms: u64,
 ) {
-    soulidity_scene_engine::runtime::begin_route_for_testing(
+    infinite_flow_engine::runtime::begin_route_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -479,7 +479,7 @@ public fun choose_for_testing(
     route: u8,
     now_ms: u64,
 ) {
-    soulidity_scene_engine::runtime::choose_route_for_testing(
+    infinite_flow_engine::runtime::choose_route_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -501,7 +501,7 @@ public fun submit_for_testing(
     action: u8,
     now_ms: u64,
 ) {
-    soulidity_scene_engine::runtime::submit_action_for_testing(
+    infinite_flow_engine::runtime::submit_action_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -522,7 +522,7 @@ public fun resolve_for_testing(
     epoch: u64,
     now_ms: u64,
 ) {
-    soulidity_scene_engine::runtime::resolve_seeded_for_testing(
+    infinite_flow_engine::runtime::resolve_seeded_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -546,7 +546,7 @@ public fun resolve_roll_for_testing(
     roll: u64,
     now_ms: u64,
 ) {
-    soulidity_scene_engine::runtime::resolve_roll_for_testing(
+    infinite_flow_engine::runtime::resolve_roll_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -571,7 +571,7 @@ public fun settle_for_testing(
     now_ms: u64,
     ctx: &TxContext,
 ): (u64, u64, u64) {
-    soulidity_scene_engine::runtime::settle_committed_for_testing(
+    infinite_flow_engine::runtime::settle_committed_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -594,7 +594,7 @@ public fun record_committed_for_testing(
     now_ms: u64,
     ctx: &TxContext,
 ) {
-    soulidity_scene_engine::runtime::record_committed_template_event_for_testing(
+    infinite_flow_engine::runtime::record_committed_template_event_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -617,7 +617,7 @@ public fun open_for_testing(
     now_ms: u64,
     ctx: &TxContext,
 ) {
-    soulidity_scene_engine::runtime::open_continue_for_testing(
+    infinite_flow_engine::runtime::open_continue_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -639,7 +639,7 @@ public fun open_committed_for_testing(
     now_ms: u64,
     ctx: &TxContext,
 ) {
-    soulidity_scene_engine::runtime::open_committed_for_testing(
+    infinite_flow_engine::runtime::open_committed_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -660,7 +660,7 @@ public fun continue_for_testing(
     now_ms: u64,
     ctx: &TxContext,
 ) {
-    soulidity_scene_engine::runtime::continue_for_testing(
+    infinite_flow_engine::runtime::continue_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -682,7 +682,7 @@ public fun continue_committed_for_testing(
     now_ms: u64,
     ctx: &TxContext,
 ) {
-    soulidity_scene_engine::runtime::continue_committed_for_testing(
+    infinite_flow_engine::runtime::continue_committed_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -707,7 +707,7 @@ public fun finalize_for_testing(
     now_ms: u64,
     ctx: &mut TxContext,
 ) {
-    soulidity_scene_engine::runtime::finalize_for_testing(
+    infinite_flow_engine::runtime::finalize_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,
@@ -736,7 +736,7 @@ public fun finalize_committed_for_testing(
     now_ms: u64,
     ctx: &mut TxContext,
 ) {
-    soulidity_scene_engine::runtime::finalize_committed_for_testing(
+    infinite_flow_engine::runtime::finalize_committed_for_testing(
         MOCK_TEMPLATE {},
         cap,
         version,

@@ -1,9 +1,9 @@
 [package]
-name = "soulidity_scene_engine"
+name = "infinite_flow_engine"
 edition = "2024.beta"
 
 [dependencies]
 soulidity = { local = "vendor/soulidity" }
 
 [addresses]
-soulidity_scene_engine = "0x0"
+infinite_flow_engine = "0x0"

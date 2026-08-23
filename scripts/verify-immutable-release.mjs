@@ -208,7 +208,7 @@ export function validateDependencyAttestation(
 ) {
   assertObject(attestation, 'Dependency attestation')
   assert(
-    attestation.schema === 'soulidity.scene-engine.dependencies.v1',
+    attestation.schema === 'soulidity.infinite-flow-engine.dependencies.v1',
     'Dependency attestation schema is invalid',
   )
   assert(
@@ -249,7 +249,7 @@ export function validateDependencyAttestation(
     'Dry-run evidence hash must be lowercase SHA-256',
   )
   assert(
-    dryRunEvidence.schema === 'soulidity.scene-engine.ptb-dry-run-evidence.v1',
+    dryRunEvidence.schema === 'soulidity.infinite-flow-engine.ptb-dry-run-evidence.v1',
     'Dry-run evidence schema is invalid',
   )
   assert(
@@ -274,7 +274,7 @@ export function validateDependencyAttestation(
     'Dry-run evidence Move.lock hash does not match the release checkout',
   )
   assert(
-    dryRunEvidence.package_name === 'soulidity_scene_engine',
+    dryRunEvidence.package_name === 'infinite_flow_engine',
     'Dry-run evidence package_name is invalid',
   )
   assert(
@@ -438,7 +438,7 @@ export function validateDependencyAttestation(
   )
   assert(
     sourceVerificationEvidence.schema
-      === 'soulidity.scene-engine.source-verification-evidence.v1',
+      === 'soulidity.infinite-flow-engine.source-verification-evidence.v1',
     'Source-verification evidence schema is invalid',
   )
   assert(
@@ -765,8 +765,8 @@ export function verifyImmutableRelease({
   )
 
   const manifest = {
-    schema: 'soulidity.scene-engine.immutable-release.v1',
-    package_name: 'soulidity_scene_engine',
+    schema: 'soulidity.infinite-flow-engine.immutable-release.v1',
+    package_name: 'infinite_flow_engine',
     package_id: packageId,
     original_id: packageId,
     publish_tx_digest: digest,

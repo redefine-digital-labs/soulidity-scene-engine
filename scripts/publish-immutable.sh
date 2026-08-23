@@ -89,8 +89,8 @@ if [[ "$EXECUTE" -eq 0 ]]; then
   exit 0
 fi
 
-if [[ "${SOULIDITY_IMMUTABLE_CONFIRM:-}" != "publish-and-destroy-upgrade-cap" ]]; then
-  echo "Refusing execution. Set SOULIDITY_IMMUTABLE_CONFIRM=publish-and-destroy-upgrade-cap." >&2
+if [[ "${INFINITE_FLOW_ENGINE_IMMUTABLE_CONFIRM:-}" != "publish-and-destroy-upgrade-cap" ]]; then
+  echo "Refusing execution. Set INFINITE_FLOW_ENGINE_IMMUTABLE_CONFIRM=publish-and-destroy-upgrade-cap." >&2
   exit 1
 fi
 if [[ -z "$EXPECTED_ENV" || -z "$SENDER" || -z "$MANIFEST_PATH" || -z "$DEPENDENCY_ATTESTATION" || -z "$DRY_RUN_EVIDENCE" || -z "$SOURCE_VERIFICATION_EVIDENCE" ]]; then

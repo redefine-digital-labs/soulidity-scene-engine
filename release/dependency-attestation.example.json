@@ -1,5 +1,5 @@
 {
-  "schema": "soulidity.scene-engine.dependencies.v1",
+  "schema": "soulidity.infinite-flow-engine.dependencies.v1",
   "purpose": "immutable_release",
   "reviewed": false,
   "network": "mainnet",

@@ -192,7 +192,7 @@ node -e '
     suiCliVersion,
   ] = process.argv.slice(4)
   const sourceEvidence = {
-    schema: "soulidity.scene-engine.source-verification-evidence.v1",
+    schema: "soulidity.infinite-flow-engine.source-verification-evidence.v1",
     mode: "sui-client-verify-source",
     network,
     chain_id: chainId,
@@ -209,14 +209,14 @@ node -e '
     result: sourceResult,
   }
   const dryRunEvidence = {
-    schema: "soulidity.scene-engine.ptb-dry-run-evidence.v1",
+    schema: "soulidity.infinite-flow-engine.ptb-dry-run-evidence.v1",
     mode: "sui-client-ptb-dry-run",
     network,
     chain_id: chainId,
     sender,
     source_commit: sourceCommit,
     move_lock_sha256: moveLockSha256,
-    package_name: "soulidity_scene_engine",
+    package_name: "infinite_flow_engine",
     atomic_publish_and_immutable: true,
     immutable_call: "0x2::package::make_immutable",
     sui_cli_version: suiCliVersion,

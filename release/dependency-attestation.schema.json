@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://soulidity.dev/schemas/scene-engine-dependencies-v1.json",
-  "title": "Soulidity Scene Engine dependency attestation",
+  "$id": "https://soulidity.dev/schemas/infinite-flow-engine-dependencies-v1.json",
+  "title": "Infinite Flow Engine dependency attestation",
   "type": "object",
   "required": [
     "schema",
@@ -17,7 +17,7 @@
   ],
   "properties": {
     "schema": {
-      "const": "soulidity.scene-engine.dependencies.v1"
+      "const": "soulidity.infinite-flow-engine.dependencies.v1"
     },
     "purpose": {
       "const": "immutable_release"
